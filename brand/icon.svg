@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 300 300">
+<!-- App icon: the balloon on the sky blue. Square and full-bleed; phones round the corners. -->
+<rect x="-150" y="-150" width="300" height="300" fill="#56c1f2"/>
+<g transform="translate(0 -14) rotate(-6) scale(1.0)">
+  <path d="M0 122q-26 40 4 78t-6 70" fill="none" stroke="#2b2350" stroke-width="20" stroke-linecap="round"/><path d="M0 122q-26 40 4 78t-6 70" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+  <path d="M-15 131 0 108 15 131Z" fill="#ff2f45" stroke="#2b2350" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M0 114C-46 108-98 62-98-4A98 102 0 0 1 98-4C98 62 46 108 0 114Z" fill="#ff2f45" stroke="#2b2350" stroke-width="24" stroke-linejoin="round"/>
+  <path d="M0 114C-46 108-98 62-98-4A98 102 0 0 1 98-4C98 62 46 108 0 114Z" fill="#ff2f45"/>
+  <path d="M0 114C46 108 98 62 98-4A98 102 0 0 0 62-83C86 10 40 84-34 103Q-16 112 0 114Z" fill="#d9142d"/>
+  <ellipse cx="-50" cy="-58" rx="24" ry="13" fill="#fff" opacity=".85" transform="rotate(-42 -50 -58)"/>
+  <ellipse cx="-27" cy="-10" rx="22" ry="27" fill="#fff"/><ellipse cx="29" cy="-10" rx="22" ry="27" fill="#fff"/>
+  <circle cx="-22" cy="-4" r="12" fill="#2b2350"/><circle cx="34" cy="-4" r="12" fill="#2b2350"/>
+  <path d="M-20 34Q1 60 22 34" fill="none" stroke="#2b2350" stroke-width="10" stroke-linecap="round"/>
+</g>
+</svg>

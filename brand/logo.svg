@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 740">
+<!-- Balloon Bonk! logo. Lettering: Arial Rounded MT Bold (ships with macOS). Rendered to public/assets/ui/ by scripts/artwork.mjs. -->
+<polygon points="520,246 593,297 691,273 736,316 834,318 845,364 953,378 892,429 1031,456 884,494 1033,546 841,552 942,626 770,605 785,677 662,648 607,695 520,668 435,690 373,655 267,668 258,611 113,621 191,554 8,546 163,493 -9,455 165,431 66,373 208,369 198,314 305,317 352,277 445,291" fill="#ff2f45" stroke="#2b2350" stroke-width="26" stroke-linejoin="round"/>
+<polygon points="520,246 593,297 691,273 736,316 834,318 845,364 953,378 892,429 1031,456 884,494 1033,546 841,552 942,626 770,605 785,677 662,648 607,695 520,668 435,690 373,655 267,668 258,611 113,621 191,554 8,546 163,493 -9,455 165,431 66,373 208,369 198,314 305,317 352,277 445,291" fill="#ff2f45" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+<g font-family="'Arial Rounded MT Bold'" text-anchor="middle" paint-order="stroke fill" stroke-linejoin="round">
+<text x="0" y="0" transform="translate(118 226) rotate(-9)" font-size="240" fill="#2b2350" stroke="#2b2350" stroke-width="54">B</text>
+<text x="0" y="0" transform="translate(252 212) rotate(-5)" font-size="232" fill="#2b2350" stroke="#2b2350" stroke-width="54">a</text>
+<text x="0" y="0" transform="translate(344 204) rotate(-3)" font-size="238" fill="#2b2350" stroke="#2b2350" stroke-width="54">l</text>
+<text x="0" y="0" transform="translate(404 202) rotate(-1)" font-size="238" fill="#2b2350" stroke="#2b2350" stroke-width="54">l</text>
+<text x="0" y="0" transform="translate(832 222) rotate(8)" font-size="232" fill="#2b2350" stroke="#2b2350" stroke-width="54">n</text>
+<text x="0" y="0" transform="translate(118 226) rotate(-9)" font-size="240" fill="#fff">B</text>
+<text x="0" y="0" transform="translate(252 212) rotate(-5)" font-size="232" fill="#fff">a</text>
+<text x="0" y="0" transform="translate(344 204) rotate(-3)" font-size="238" fill="#fff">l</text>
+<text x="0" y="0" transform="translate(404 202) rotate(-1)" font-size="238" fill="#fff">l</text>
+<text x="0" y="0" transform="translate(832 222) rotate(8)" font-size="232" fill="#fff">n</text>
+</g>
+<g transform="translate(520 128) rotate(-6) scale(0.82)">
+  <path d="M0 122q-26 40 4 78t-6 70" fill="none" stroke="#2b2350" stroke-width="20" stroke-linecap="round"/><path d="M0 122q-26 40 4 78t-6 70" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+  <path d="M-15 131 0 108 15 131Z" fill="#ff2f45" stroke="#2b2350" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M0 114C-46 108-98 62-98-4A98 102 0 0 1 98-4C98 62 46 108 0 114Z" fill="#ff2f45" stroke="#2b2350" stroke-width="24" stroke-linejoin="round"/>
+  <path d="M0 114C-46 108-98 62-98-4A98 102 0 0 1 98-4C98 62 46 108 0 114Z" fill="#ff2f45"/>
+  <path d="M0 114C46 108 98 62 98-4A98 102 0 0 0 62-83C86 10 40 84-34 103Q-16 112 0 114Z" fill="#d9142d"/>
+  <ellipse cx="-50" cy="-58" rx="24" ry="13" fill="#fff" opacity=".85" transform="rotate(-42 -50 -58)"/>
+  <ellipse cx="-27" cy="-10" rx="22" ry="27" fill="#fff"/><ellipse cx="29" cy="-10" rx="22" ry="27" fill="#fff"/>
+  <circle cx="-22" cy="-4" r="12" fill="#2b2350"/><circle cx="34" cy="-4" r="12" fill="#2b2350"/>
+  <path d="M-20 34Q1 60 22 34" fill="none" stroke="#2b2350" stroke-width="10" stroke-linecap="round"/>
+</g>
+<g transform="translate(692 128) rotate(7) scale(0.82)">
+  <path d="M0 122q-26 40 4 78t-6 70" fill="none" stroke="#2b2350" stroke-width="20" stroke-linecap="round"/><path d="M0 122q-26 40 4 78t-6 70" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+  <path d="M-15 131 0 108 15 131Z" fill="#2f9bff" stroke="#2b2350" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M0 114C-46 108-98 62-98-4A98 102 0 0 1 98-4C98 62 46 108 0 114Z" fill="#2f9bff" stroke="#2b2350" stroke-width="24" stroke-linejoin="round"/>
+  <path d="M0 114C-46 108-98 62-98-4A98 102 0 0 1 98-4C98 62 46 108 0 114Z" fill="#2f9bff"/>
+  <path d="M0 114C46 108 98 62 98-4A98 102 0 0 0 62-83C86 10 40 84-34 103Q-16 112 0 114Z" fill="#1478dc"/>
+  <ellipse cx="-50" cy="-58" rx="24" ry="13" fill="#fff" opacity=".85" transform="rotate(-42 -50 -58)"/>
+  <ellipse cx="-27" cy="-10" rx="22" ry="27" fill="#fff"/><ellipse cx="29" cy="-10" rx="22" ry="27" fill="#fff"/>
+  <circle cx="-33" cy="-3" r="12" fill="#2b2350"/><circle cx="23" cy="-3" r="12" fill="#2b2350"/>
+  <ellipse cx="1" cy="44" rx="12" ry="16" fill="#2b2350"/>
+</g>
+<g font-family="'Arial Rounded MT Bold'" text-anchor="middle" paint-order="stroke fill" stroke-linejoin="round">
+<g transform="translate(0 14)"><text x="0" y="0" transform="translate(228 590) rotate(-8)" font-size="300" fill="#2b2350" stroke="#2b2350" stroke-width="60">B</text><text x="0" y="0" transform="translate(418 572) rotate(3)" font-size="300" fill="#2b2350" stroke="#2b2350" stroke-width="60">O</text><text x="0" y="0" transform="translate(614 582) rotate(-4)" font-size="300" fill="#2b2350" stroke="#2b2350" stroke-width="60">N</text><text x="0" y="0" transform="translate(796 580) rotate(6)" font-size="300" fill="#2b2350" stroke="#2b2350" stroke-width="60">K</text><text x="0" y="0" transform="translate(916 566) rotate(12)" font-size="300" fill="#2b2350" stroke="#2b2350" stroke-width="60">!</text></g>
+<text x="0" y="0" transform="translate(228 590) rotate(-8)" font-size="300" fill="#2b2350" stroke="#2b2350" stroke-width="40">B</text>
+<text x="0" y="0" transform="translate(418 572) rotate(3)" font-size="300" fill="#2b2350" stroke="#2b2350" stroke-width="40">O</text>
+<text x="0" y="0" transform="translate(614 582) rotate(-4)" font-size="300" fill="#2b2350" stroke="#2b2350" stroke-width="40">N</text>
+<text x="0" y="0" transform="translate(796 580) rotate(6)" font-size="300" fill="#2b2350" stroke="#2b2350" stroke-width="40">K</text>
+<text x="0" y="0" transform="translate(916 566) rotate(12)" font-size="300" fill="#2b2350" stroke="#2b2350" stroke-width="40">!</text>
+<text x="0" y="0" transform="translate(228 590) rotate(-8)" font-size="300" fill="#ffc21f">B</text>
+<text x="0" y="0" transform="translate(418 572) rotate(3)" font-size="300" fill="#ffc21f">O</text>
+<text x="0" y="0" transform="translate(614 582) rotate(-4)" font-size="300" fill="#ffc21f">N</text>
+<text x="0" y="0" transform="translate(796 580) rotate(6)" font-size="300" fill="#ffc21f">K</text>
+<text x="0" y="0" transform="translate(916 566) rotate(12)" font-size="300" fill="#fff">!</text>
+</g>
+</svg>
