@@ -1,6 +1,7 @@
 name: Deploy Game
 on:
-  # Switch to `push: branches: [main]` once `npm test` and `npm run build` exist.
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +23,7 @@ jobs:
         id: pages
       - run: npm ci
       - run: npm test
+      - run: pip install pillow && python3 scripts/startup-images.py > /dev/null
       - run: npm run build -- --base="${{ steps.pages.outputs.base_path }}/"
         env:
           VITE_SITE_URL: ${{ steps.pages.outputs.origin }}${{ steps.pages.outputs.base_path }}/

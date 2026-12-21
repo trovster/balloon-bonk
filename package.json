@@ -2,6 +2,25 @@
   "name": "balloon-bonk",
   "description": "The silliest way to beat gravity.",
   "private": true,
-  "version": "0.0.0",
-  "type": "module"
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "test": "node --test tests/*.test.mjs",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "startup": "python3 scripts/startup-images.py > /dev/null",
+    "artwork": "node scripts/artwork.mjs && npm run startup"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.3"
+  }
 }
