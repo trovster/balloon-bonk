@@ -15,7 +15,7 @@ export interface Mode {
   ramp: number
 }
 export const MODES: Record<ModeId, Mode> = {
-  gentle: { name: 'Gentle', tapRadius: 0.6, speed: 1, ramp: 0 },
+  gentle: { name: 'Gentle', tapRadius: 0.6, speed: 0.85, ramp: 0 },
   bonkers: { name: 'Bonkers', tapRadius: 0.4, speed: 1, ramp: 0.4 },
 }
 

@@ -8,6 +8,8 @@ export interface Model {
   z?: number
   /** Quarter turns. */
   turn?: number
+  /** Place it by its own origin instead: the fan spins round that. */
+  spin?: boolean
   /** Kit material name → colour. */
   paint: Record<string, number>
 }
@@ -49,7 +51,7 @@ export const ROOMS: Record<RoomId, Room> = {
       },
       {
         name: 'fan', label: 'Ceiling fan', pop: 3, off: 1,
-        models: [{ file: 'ceilingFan', x: 1.2, y: 2.2, paint: { wood: BLUE, metalLight: CREAM, lamp: YELLOW } }],
+        models: [{ file: 'ceilingFan', x: 1.2, y: 2.2, spin: true, paint: { wood: BLUE, metalLight: CREAM, lamp: YELLOW } }],
         boxes: [[0.76, 1.65, 2.2, 2.35]],
       },
       {
@@ -59,7 +61,7 @@ export const ROOMS: Record<RoomId, Room> = {
       },
       {
         name: 'bear', label: 'Bear', pop: 3, off: -1,
-        models: [{ file: 'bear', x: 3.72, y: 1.29, z: -0.19, paint: { fur: 0xa8623a, wood: 0xe0a866, metalDark: DARK } }],
+        models: [{ file: 'bear', x: 3.72, y: 1.29, z: -0.29, paint: { fur: 0xa8623a, wood: 0xe0a866, metalDark: DARK } }],
         boxes: [[3.5, 3.94, 1.5, 1.9]],
       },
       {
