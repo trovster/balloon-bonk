@@ -34,10 +34,10 @@ export interface Room {
   items: Item[]
   wind: Wind
 }
-export type RoomId = 'living' | 'bedroom'
+export type RoomId = 'living' | 'bedroom' | 'kitchen' | 'bathroom'
 
 const TEAL = 0x14a89d, YELLOW = 0xffc52e, ORANGE = 0xff8a3a, VIOLET = 0x7d5fe0, BLUE = 0x3f8ff0, PINK = 0xff7fb0
-const LEGS = 0x6b4a3a, STEEL = 0x8f97a8, DARK = 0x2f2a4a, CREAM = 0xfff6e3
+const LEGS = 0x6b4a3a, STEEL = 0x8f97a8, DARK = 0x2f2a4a, CREAM = 0xfff6e3, WHITE = 0xffffff
 
 // The boxes were measured from the models, and the layouts are checked by the "nothing gets stuck" test: run it after moving anything.
 export const ROOMS: Record<RoomId, Room> = {
@@ -123,5 +123,81 @@ export const ROOMS: Record<RoomId, Room> = {
     ],
     // a draught from the window
     wind: { area: [2.6, 6, 0.8, 2], push: [0.6, 0], off: 6, on: 4 },
+  },
+  kitchen: {
+    name: 'Kitchen',
+    items: [
+      {
+        name: 'fridge', label: 'Fridge', pop: 2.5, off: 1,
+        models: [{ file: 'kitchenFridgeSmall', x: 0.366, z: -0.2, paint: { metalLight: TEAL, metal: CREAM, metalDark: DARK } }],
+        boxes: [[0, 0.73, 0, 1.02]],
+      },
+      {
+        name: 'cooker', label: 'Cooker', pop: 3, off: 1,
+        models: [{ file: 'kitchenStove', x: 1.096, z: -0.1, paint: { wood: YELLOW, metal: CREAM, metalDark: DARK, carpetWhite: WHITE } }],
+        boxes: [[0.73, 1.46, 0, 0.77]],
+      },
+      {
+        name: 'hood', label: 'Cooker hood', pop: 2.5, off: 1,
+        models: [{ file: 'hoodModern', x: 1.096, y: 2.12, z: -0.2, paint: { metalMedium: VIOLET } }],
+        boxes: [[0.73, 1.46, 2.12, 2.8]], // solid beside the flue too, or a balloon could perch there
+      },
+      {
+        name: 'toaster', label: 'Toaster', pop: 3.5, off: -1,
+        models: [
+          { file: 'table', x: 3.2, paint: { wood: ORANGE } },
+          { file: 'toaster', x: 3.2, y: 0.555, paint: { metalMedium: CREAM, metal: PINK } },
+        ],
+        boxes: [[2.49, 3.92, 0, 0.56], [3.04, 3.36, 0.56, 0.78]],
+      },
+      {
+        name: 'sink', label: 'Sink', pop: 2.5, off: -1,
+        models: [
+          { file: 'kitchenSink', x: 4.905, z: -0.1, paint: { wood: BLUE, woodDark: 0x2c5fb8, metal: CREAM, metalLight: CREAM } },
+          { file: 'kitchenCabinet', x: 5.635, z: -0.1, paint: { wood: BLUE, woodDark: 0x2c5fb8, metal: CREAM } },
+        ],
+        boxes: [[4.54, 6, 0, 0.77]],
+      },
+      {
+        name: 'microwave', label: 'Microwave', pop: 2.5, off: -1,
+        models: [{ file: 'kitchenMicrowave', x: 5.7, y: 1.45, z: -0.28, paint: { metalMedium: ORANGE, metalDark: DARK, carpetWhite: CREAM } }],
+        boxes: [[5.4, 6, 1.42, 1.76]],
+      },
+    ],
+    // the cooker hood sucks it up, but lets go before it's pinned there
+    wind: { area: [0.73, 1.46, 0.8, 1.65], push: [0, 4], off: 6, on: 4 },
+  },
+  bathroom: {
+    name: 'Bathroom',
+    items: [
+      {
+        name: 'bath', label: 'Bath', pop: 4, off: 1,
+        models: [{ file: 'bathtub', x: 1.01, turn: 2, paint: { carpetWhite: TEAL, metalLight: YELLOW, metalDark: STEEL } }],
+        boxes: [[0, 2.02, 0, 0.61]],
+      },
+      { name: 'shower', label: 'Shower', pop: 2.5, off: 1, models: [], boxes: [[0.8, 1.2, 2.1, 2.25]] }, // not in the kit: see RoomView
+      {
+        name: 'toilet', label: 'Toilet', pop: 3, off: 1,
+        models: [{ file: 'toilet', x: 2.5, turn: 1, paint: { carpetWhite: WHITE, _defaultMat: BLUE, metalLight: YELLOW, metalDark: STEEL } }],
+        boxes: [[2.09, 2.25, 0, 0.77], [2.11, 2.91, 0, 0.44]],
+      },
+      {
+        name: 'basin', label: 'Basin', pop: 2.5, off: -1,
+        models: [{ file: 'bathroomSink', x: 4.14, z: -0.2, paint: { _defaultMat: PINK, carpetWhite: PINK, metalLight: YELLOW } }],
+        boxes: [[3.98, 4.3, 0, 0.68], [3.85, 4.43, 0.68, 0.88]],
+      },
+      {
+        name: 'mirror', label: 'Mirror', pop: 2.5, off: -1,
+        models: [{ file: 'bathroomMirror', x: 4.14, y: 1.45, z: -0.37, paint: { wood: ORANGE, metal: 0xa9dcf5, glass: CREAM } }],
+        boxes: [[3.88, 4.4, 1.45, 2.19]],
+      },
+      {
+        name: 'washer', label: 'Washing machine', pop: 3, off: -1,
+        models: [{ file: 'washer', x: 5.66, z: -0.1, paint: { metalLight: CREAM, metalMedium: BLUE, metalDark: DARK } }],
+        boxes: [[5.33, 6, 0, 0.8]],
+      },
+    ],
+    // the shower
+    wind: { area: [0.75, 1.25, 0.6, 2.1], push: [0, -1.5], off: 6, on: 4 },
   },
 }

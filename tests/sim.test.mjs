@@ -103,7 +103,7 @@ for (const [id, room] of Object.entries(ROOMS)) test(`nothing gets stuck: ${id}`
   assert.deepEqual(stuck, [])
 })
 
-test('a Grand Tour needs every item, then clears the list and adds a balloon', () => {
+test('collecting every item clears the list and adds a balloon', () => {
   const run = start(ROOMS.living)
   const hit = (item) => {
     const [l, r, , top] = item.boxes.at(-1)

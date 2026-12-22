@@ -13,7 +13,7 @@ It needs Chrome (or Playwright's headless Chromium; set `CHROME_BIN` to point el
 
 - **Logo:** `brand/logo.svg` → `ui/logo.webp`. The lettering is Arial Rounded MT Bold, which comes with macOS, so render it on a Mac.
 - **App icons:** `brand/icon.svg` → `ui/favicon-32.png`, `icon-192.png`, `icon-512.png` and `apple-touch-icon.png`. Square and full-bleed, because phones round the corners themselves.
-- **Room pictures:** `img/living.webp` and `img/bedroom.webp` are captures of the running game, for the title screen. Redraw them after changing a room.
+- **Room pictures:** `img/living.webp`, `bedroom.webp`, `kitchen.webp` and `bathroom.webp` are captures of the running game, for the title screen. Redraw them after changing a room.
 - **Social card:** `img/og-image.jpg` (1200 × 630) is the living room with the logo on top.
 - **iOS launch images:** `scripts/startup-images.py` draws the logo on the brand background for every iPhone and iPad, and prints the matching tags for `index.html`. They are not committed: CI draws them before the build.
 

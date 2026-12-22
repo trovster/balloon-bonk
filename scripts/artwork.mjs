@@ -32,7 +32,7 @@ try {
       document.querySelector('.ui').style.display = 'none'
     })()`)
     // 2. Room picker pictures
-    for (const [room, x, y] of [['living', 2.95, 1.15], ['bedroom', 1.75, 1.35]]) {
+    for (const [room, x, y] of [['living', 2.95, 1.15], ['bedroom', 1.75, 1.35], ['kitchen', 2.1, 1.2], ['bathroom', 3.3, 1.2]]) {
       await b.open(`${game}?room=${room}`, 1200, 560)
       await ready()
       await pose(x, y, 0.9, 1.2)
@@ -42,7 +42,7 @@ try {
     // 3. Social card: the living room with the logo over it
     await b.open(`${game}?room=living`, 1200, 630, { scale: 2 })
     await ready()
-    await pose(2.95, 0.95, -0.6, 1.3, 'g.hands.smack(3.05, 0.7, -0.4); g.hands.update(0.06)')
+    await pose(2.95, 0.95, -0.6, 1.3, 'g.hands.smack(3.05, 0.7, -0.3, 1); g.hands.update(0.06)')
     await sleep(100)
     await b.shot(join(RAW, 'og.png'))
     magick(join(RAW, 'og.png'), '-resize', '1200x630', '(', join(OUT, 'ui/logo.webp'), '-resize', '430x', ')', '-gravity', 'north', '-geometry', '+0+14', '-composite', '-quality', '88', join(OUT, 'img/og-image.jpg'))

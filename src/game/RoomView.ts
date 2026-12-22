@@ -10,10 +10,12 @@ const SCALE = 1.7 // the whole kit, so nothing is stretched; the collision boxes
 const WALL = -0.5 // the back wall; the balloon floats at z = 0
 const FRONT = 0.7
 const CUT = 0.12 // thickness of the cut-away walls
-const SOFT = new Set(['sofa', 'bed'])
+const SOFT = new Set(['sofa', 'bed', 'bath'])
 const LOOK = {
-  living: { wall: '#fbead7', stripe: '#f7dfc6', floor: '#dcb98f', plank: '#cfa97c', rug: 0xf3cdb4 },
-  bedroom: { wall: '#dfe9fa', stripe: '#cddcf6', floor: '#cfc3b4', plank: '#c0b3a2', rug: 0xc9d6f2 },
+  living: { wall: '#fbead7', stripe: '#f7dfc6', floor: '#dcb98f', plank: '#cfa97c', rug: 0xf3cdb4, rugX: 2.75, glow: [2.48, 1.6], tiles: false, checks: false },
+  bedroom: { wall: '#dfe9fa', stripe: '#cddcf6', floor: '#cfc3b4', plank: '#c0b3a2', rug: 0xc9d6f2, rugX: 2.9, glow: [0.6, 1], tiles: false, checks: false },
+  kitchen: { wall: '#e2f3e4', stripe: '#cfe9d4', floor: '#f3ead9', plank: '#b9d8c6', rug: 0xf6d9a8, rugX: 2, glow: [1.1, 1.9], tiles: false, checks: true },
+  bathroom: { wall: '#e9e2f8', stripe: '#dbd0f2', floor: '#f2eefb', plank: '#cdbfe9', rug: 0xffd9e6, rugX: 3.38, glow: [4.14, 1.9], tiles: true, checks: true },
 } satisfies Record<RoomId, unknown>
 
 export type Models = Map<string, Object3D>
@@ -99,6 +101,8 @@ export class RoomView {
   private spin = 0
   private curtains: Mesh[] = []
   private screen?: MeshBasicMaterial
+  private toast?: Object3D
+  private drum?: Object3D
   private tv = channels.map((draw) => picture(40, 30, draw))
   private channel = 0
   private streaks: InstancedMesh
@@ -109,13 +113,13 @@ export class RoomView {
     this.room = ROOMS[id]
     const look = LOOK[id]
     this.floor = this.shell(look)
-    const rug = place(models, { file: 'rugRounded', x: id === 'living' ? 2.75 : 2.9, z: 0.28, paint: {} }, 0.72).obj
+    const rug = place(models, { file: 'rugRounded', x: look.rugX, z: 0.28, paint: {} }, 0.72).obj
     rug.traverse((o) => { if (o instanceof Mesh) o.material = flat(look.rug) })
     this.group.add(rug)
     for (const item of this.room.items) {
       const parts = item.models.map((m) => place(models, m))
       const fixed = Math.min(...item.boxes.map((b) => b[2])) > 0.6 && item.name !== 'lamp'
-      const pivot = new Vector3((item.boxes[0][0] + item.boxes.at(-1)![1]) / 2, fixed ? (item.boxes[0][3] > 2 ? HEIGHT : item.boxes[0][3]) : 0, 0)
+      const pivot = new Vector3((item.boxes[0][0] + item.boxes.at(-1)![1]) / 2, fixed ? (item.boxes[0][3] > 2.2 ? HEIGHT : item.boxes[0][3]) : 0, 0)
       const group = new Group()
       group.position.copy(pivot)
       for (const { obj } of parts) group.add(obj)
@@ -125,7 +129,7 @@ export class RoomView {
       this.things.set(item.name, { group, lamp: parts.find((p) => p.lamp)?.lamp, soft: SOFT.has(item.name), hit: 0, t: 9 })
       this.group.add(group)
     }
-    this.glow.position.set(id === 'living' ? 2.48 : 0.6, id === 'living' ? 1.6 : 1, 0.3)
+    this.glow.position.set(look.glow[0], look.glow[1], 0.3)
     this.group.add(this.glow)
     this.decorate(id)
     this.streaks = new InstancedMesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ color: 0x5fb4ee, transparent: true, opacity: 0, depthWrite: false }), calm ? 0 : 20)
@@ -134,15 +138,20 @@ export class RoomView {
   }
 
   private shell(look: (typeof LOOK)[RoomId]) {
-    const paper = picture(64, 64, (c) => { c.fillStyle = look.wall; c.fillRect(0, 0, 64, 64); c.fillStyle = look.stripe; c.fillRect(0, 0, 32, 64) })
+    const paper = picture(64, 64, (c) => {
+      c.fillStyle = look.wall; c.fillRect(0, 0, 64, 64); c.fillStyle = look.stripe
+      if (look.tiles) { c.fillRect(0, 0, 64, 3); c.fillRect(0, 0, 3, 64) } else c.fillRect(0, 0, 32, 64)
+    })
     paper.wrapS = paper.wrapT = RepeatWrapping
-    paper.repeat.set(12, 1)
+    if (look.tiles) paper.repeat.set(WIDTH / 0.35, HEIGHT / 0.35)
+    else paper.repeat.set(12, 1)
     const boards = picture(256, 256, (c) => {
       c.fillStyle = look.floor; c.fillRect(0, 0, 256, 256); c.fillStyle = look.plank
-      for (let r = 0; r < 4; r++) { c.fillRect(0, r * 64, 256, 3); c.fillRect((r * 97) % 256, r * 64, 3, 64) }
+      if (look.checks) for (let i = 0; i < 16; i += 2) c.fillRect((i % 4) * 64 + (i & 4 ? 64 : 0), (i >> 2) * 64, 64, 64)
+      else for (let r = 0; r < 4; r++) { c.fillRect(0, r * 64, 256, 3); c.fillRect((r * 97) % 256, r * 64, 3, 64) }
     })
     boards.wrapS = boards.wrapT = RepeatWrapping
-    boards.repeat.set(3, 1)
+    boards.repeat.set(look.checks ? 5 : 3, 1)
     const depth = FRONT - WALL, z = (FRONT + WALL) / 2
     const wall = new Mesh(new PlaneGeometry(WIDTH, HEIGHT), flat('#ffffff', { map: paper }))
     wall.position.set(WIDTH / 2, HEIGHT / 2, WALL)
@@ -175,6 +184,47 @@ export class RoomView {
     const rod = (x: number, from: number) => group.add(block(0.025, HEIGHT - from, 0.025, x, (HEIGHT + from) / 2, 0, flat(0x8f97a8)))
     if (name === 'fan') rod(1.2, 2.42)
     if (name === 'ceilingLamp') rod(2.5, 2.46)
+    if (name === 'shower') {
+      rod(1, 2.25)
+      const steel = flat(0x8f97a8), head = new Mesh(new CylinderGeometry(0.05, 0.2, 0.1, 28), steel), rose = new Mesh(new CylinderGeometry(0.2, 0.2, 0.05, 28), flat(0xffc52e))
+      head.position.set(1, 2.2, 0)
+      rose.position.set(1, 2.125, 0)
+      head.castShadow = rose.castShadow = true
+      group.add(head, rose)
+    }
+    if (name === 'microwave') group.add(block(0.62, 0.035, 0.46, 5.69, 1.433, -0.27, flat(0x14a89d)))
+    if (name === 'toaster') {
+      this.toast = new Group()
+      for (const z of [-0.035, 0.035]) this.toast.add(block(0.17, 0.15, 0.03, 3.2, 0.69, z, flat(0xd99a52)))
+      group.add(new Group().add(this.toast))
+    }
+    if (name === 'bath') {
+      const foam = new SphereGeometry(1, 16, 12), white = flat(0xffffff)
+      for (let i = 0; i < 15; i++) {
+        const bubble = new Mesh(foam, white)
+        bubble.scale.setScalar(0.07 + ((i * 0.618) % 1) * 0.06)
+        bubble.position.set(0.3 + i * 0.1, 0.57 + ((i * 0.37) % 1) * 0.03, -0.1 - ((i * 0.77) % 1) * 0.2)
+        group.add(bubble)
+      }
+      const yellow = flat(0xffc52e), duck = new Group()
+      const part = (r: number, x: number, y: number, material = yellow) => { const m = new Mesh(foam, material); m.scale.setScalar(r); m.position.set(x, y, 0); duck.add(m); return m }
+      part(0.1, 0, 0).scale.set(0.13, 0.085, 0.09)
+      part(0.07, 0.08, 0.11)
+      part(0.03, 0.155, 0.1, flat(0xff8a3a)).scale.set(0.035, 0.016, 0.03)
+      part(0.012, 0.105, 0.135, flat(0x2f2a4a)).position.z = 0.056
+      duck.position.set(1.6, 0.68, -0.2)
+      group.add(duck)
+    }
+    if (name === 'washer') {
+      const wash = picture(128, 128, (c) => {
+        c.fillStyle = '#8fd3f5'; c.fillRect(0, 0, 128, 128)
+        for (const [i, f] of ['#ff5f6d', '#ffc52e', '#ffffff', '#7d5fe0'].entries()) { c.fillStyle = f; c.beginPath(); c.arc(64 + Math.cos(i * 1.6) * 34, 64 + Math.sin(i * 1.6) * 34, 20 + i * 2, 0, 7); c.fill() }
+      })
+      this.drum = new Mesh(new CylinderGeometry(0.15, 0.15, 0.01, 36), flat('#ffffff', { map: wash }))
+      this.drum.position.set(5.66, 0.36, 0.26)
+      this.drum.rotation.x = Math.PI / 2
+      group.add(this.drum)
+    }
     if (name === 'shelf') group.add(block(0.56, 0.035, 0.62, 3.85, 1.513, -0.19, flat(0x14a89d)))
     if (name === 'bear') for (const side of [-1, 1]) {
       const ear = new Mesh(new SphereGeometry(0.085, 20, 14), flat(0xa8623a)), inside = new Mesh(new SphereGeometry(0.05, 16, 12), flat(0xf0b58a))
@@ -201,6 +251,11 @@ export class RoomView {
       art.receiveShadow = true
       this.group.add(art)
     }
+    /** Panes and bars. */
+    const glazing = (x: number, y: number, w: number, h: number) => {
+      frame(x, y, w, h, (c) => { c.fillStyle = '#c4e8ff'; c.fillRect(0, 0, 160, 110); c.fillStyle = '#fff'; for (const [x, y] of [[40, 30], [58, 26], [74, 32], [112, 70], [128, 66]]) { c.beginPath(); c.arc(x, y, 13, 0, 7); c.fill() } })
+      this.group.add(block(0.03, h, 0.04, x, y, WALL + 0.03, flat(0xffffff)), block(w, 0.03, 0.04, x, y, WALL + 0.03, flat(0xffffff)))
+    }
     if (id === 'living') {
       frame(0.85, 1.42, 0.78, 0.5, (c) => {
         c.fillStyle = '#e9f1ee'; c.fillRect(0, 0, 160, 110); c.fillStyle = '#c9dcd8'; c.beginPath(); c.moveTo(0, 110); c.lineTo(50, 40); c.lineTo(100, 110); c.fill()
@@ -210,9 +265,8 @@ export class RoomView {
         c.fillStyle = '#f6e4ea'; c.fillRect(0, 0, 160, 110); c.fillStyle = '#e8c3d0'; c.beginPath(); c.arc(80, 60, 30, 0, 7); c.fill()
         c.fillRect(54, 22, 14, 30); c.fillRect(92, 22, 14, 30); c.fillStyle = '#fff'; c.fillRect(66, 52, 8, 8); c.fillRect(88, 52, 8, 8)
       })
-    } else {
-      frame(2.93, 1.38, 0.62, 0.86, (c) => { c.fillStyle = '#c4e8ff'; c.fillRect(0, 0, 160, 110); c.fillStyle = '#fff'; for (const [x, y] of [[40, 30], [58, 26], [74, 32], [112, 70], [128, 66]]) { c.beginPath(); c.arc(x, y, 13, 0, 7); c.fill() } })
-      this.group.add(block(0.03, 0.86, 0.04, 2.93, 1.38, WALL + 0.03, flat(0xffffff)), block(0.62, 0.03, 0.04, 2.93, 1.38, WALL + 0.03, flat(0xffffff)))
+    } else if (id === 'bedroom') {
+      glazing(2.93, 1.38, 0.62, 0.86)
       for (const side of [-1, 1]) {
         const cloth = new PlaneGeometry(0.22, 1.02, 6, 8).translate(0, -0.51, 0)
         const curtain = new Mesh(cloth, flat(0xffffff, { side: DoubleSide }))
@@ -224,6 +278,25 @@ export class RoomView {
       }
       this.group.add(block(0.95, 0.03, 0.03, 2.93, 1.91, WALL + 0.09, flat(0xe7d9c6)))
       frame(5.4, 1.62, 0.5, 0.36, (c) => { c.fillStyle = '#eef0fb'; c.fillRect(0, 0, 160, 110); c.fillStyle = '#c3cdf0'; c.beginPath(); c.arc(80, 55, 32, 0, 7); c.fill(); c.fillStyle = '#eef0fb'; c.beginPath(); c.arc(94, 47, 28, 0, 7); c.fill() })
+    } else if (id === 'kitchen') {
+      glazing(4.75, 1.62, 0.74, 0.62)
+      frame(3.45, 1.62, 0.5, 0.4, (c) => {
+        c.fillStyle = '#fdf6e6'; c.fillRect(0, 0, 160, 110); c.fillStyle = '#f3b98a'; c.beginPath(); c.moveTo(40, 38); c.lineTo(40, 72); c.lineTo(122, 55); c.fill()
+        c.fillStyle = '#a9d3ae'; for (const y of [40, 55, 70]) { c.beginPath(); c.ellipse(30, y, 16, 6, (y - 55) / 40, 0, 7); c.fill() }
+      })
+      const clock = new Mesh(new CylinderGeometry(0.21, 0.21, 0.03, 40), [flat(0xffffff), flat('#ffffff', { map: picture(128, 128, (c) => {
+        c.fillStyle = '#fff'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#c3d9c9'; for (let i = 0; i < 12; i++) { c.beginPath(); c.arc(64 + Math.cos(i * Math.PI / 6) * 48, 64 + Math.sin(i * Math.PI / 6) * 48, i % 3 ? 3 : 6, 0, 7); c.fill() }
+        c.strokeStyle = '#9fbfa9'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(64, 28); c.lineTo(64, 64); c.lineTo(88, 74); c.stroke()
+      }) }), flat(0xffffff)])
+      clock.rotation.set(Math.PI / 2, Math.PI / 2, 0)
+      clock.position.set(2.2, 1.75, WALL + 0.02)
+      this.group.add(clock)
+    } else {
+      frame(2.5, 1.55, 0.5, 0.4, (c) => {
+        c.fillStyle = '#e2f1fb'; c.fillRect(0, 0, 160, 110); c.fillStyle = '#f5c4d3'; c.beginPath(); c.ellipse(74, 55, 36, 23, 0, 0, 7); c.fill()
+        c.beginPath(); c.moveTo(104, 55); c.lineTo(134, 34); c.lineTo(134, 76); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(56, 48, 6, 0, 7); c.fill()
+      })
+      this.group.add(block(0.62, 0.03, 0.03, 5.5, 1.75, WALL + 0.07, flat(0xffffff)), block(0.42, 0.55, 0.04, 5.5, 1.49, WALL + 0.07, flat(0xffd9e6)), block(0.42, 0.05, 0.042, 5.5, 1.3, WALL + 0.07, flat(0xffffff)))
     }
   }
 
@@ -266,6 +339,8 @@ export class RoomView {
     this.floor.emissiveIntensity = danger * (0.75 + 0.25 * Math.sin(this.time * 14))
     this.spin += (3 + 30 * wind - this.spin) * Math.min(1, dt * 3)
     if (this.fan) this.fan.rotation.y += this.spin * dt
+    if (this.toast) this.toast.position.y = 0.32 * Math.sin(Math.PI * Math.min(1, this.things.get('toaster')!.t / 0.55))
+    if (this.drum) this.drum.rotation.y += (2 + 16 * Math.exp(-1.5 * this.things.get('washer')!.t)) * dt
     for (const c of this.curtains) {
       const p = c.geometry.attributes.position, rest = c.userData.rest as Float32Array
       for (let i = 0; i < p.count; i++) {
@@ -284,13 +359,13 @@ export class RoomView {
     ;(this.streaks.material as MeshBasicMaterial).opacity = wind * 0.75
     this.streaks.visible = wind > 0
     if (!wind) return
-    const down = push[1] !== 0
+    const upright = push[1] !== 0
     for (let i = 0; i < this.streaks.count; i++) {
       const lane = ((i * 0.618) % 1) * 0.92 + 0.04
       const along = (this.time * (0.7 + (i % 5) * 0.09) + i * 0.37) % 1
       const fade = Math.sin(along * Math.PI)
-      this.pose.position.set(down ? l + (r - l) * lane : l + (r - l) * along, down ? t - (t - b) * along : b + (t - b) * lane, 0.25)
-      this.pose.scale.set(down ? 0.016 : 0.38 * fade + 0.001, down ? 0.38 * fade + 0.001 : 0.016, 1)
+      this.pose.position.set(upright ? l + (r - l) * lane : l + (r - l) * along, upright ? (push[1] < 0 ? t - (t - b) * along : b + (t - b) * along) : b + (t - b) * lane, 0.25)
+      this.pose.scale.set(upright ? 0.016 : 0.38 * fade + 0.001, upright ? 0.38 * fade + 0.001 : 0.016, 1)
       this.pose.updateMatrix()
       this.streaks.setMatrixAt(i, this.pose.matrix)
     }

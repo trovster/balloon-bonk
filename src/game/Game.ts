@@ -122,7 +122,7 @@ export class Game {
       const parent = group.parent!
       studio.add(group)
       const box = new Box3().setFromObject(group)
-      if (name === 'fan' || name === 'ceilingLamp') box.max.y = Math.min(box.max.y, 2.55) // not the whole rod
+      if (['fan', 'ceilingLamp', 'shower'].includes(name)) box.max.y = Math.min(box.max.y, 2.55) // not the whole rod
       const mid = box.getCenter(new Vector3()), span = box.getSize(new Vector3())
       const half = Math.max(span.x, span.y) * 0.56 + 0.03
       Object.assign(camera, { left: -half, right: half, top: half, bottom: -half }).updateProjectionMatrix()
@@ -257,7 +257,7 @@ export class Game {
       this.hands.update(dt)
       const low = Math.min(3, ...run.balloons.map((b) => b.y))
       this.rooms[this.room].update(dt, run.over ? 0 : run.wind, this.state === 'play' ? Math.max(0, Math.min(1, (0.75 - low + RADIUS) / 0.6)) : 0)
-      if (this.blowing !== (run.wind > 0 && !run.over) && (this.blowing = !this.blowing) && this.state === 'play') this.sound?.wind()
+      if (this.blowing !== (run.wind > 0 && !run.over) && (this.blowing = !this.blowing) && this.state === 'play') this.sound?.wind(this.room === 'bathroom')
       this.flutter(dt)
       if (this.state === 'play') this.ui.update(run)
       if (run.over && (this.ending += dt) > 1.15) this.finish()
@@ -320,7 +320,7 @@ export class Game {
         break
       case 'tour':
         sound?.tour()
-        say('Grand Tour! +25', WIDTH / 2, 1.75, 'tour')
+        say('All items collected! +25', WIDTH / 2, 1.75, 'tour')
         if (e.added) say('Another balloon!', WIDTH / 2, 1.4, 'extra')
         if (playing) { this.ui.tick(this.run.ticked); this.ui.tour(); this.party() }
         break

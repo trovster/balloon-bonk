@@ -78,6 +78,7 @@ export class Sound {
   item(name: string) {
     const wood = (f: number) => { this.tone(f, 0, 0.09, 'sine', 0.35, f * 0.6); this.burst('bandpass', 1300, 600, 2, 0, 0.03, 0.2) }
     const ting = (f: number) => [1, 2.76, 5.4].forEach((n, i) => this.tone(f * n, 0, 0.5 - i * 0.13, 'sine', 0.13 / (i + 1)))
+    const drip = (f: number, at = 0) => this.tone(f, at, 0.09, 'sine', 0.2, f * 2.1)
     switch (name) {
       case 'sofa': this.burst('lowpass', 900, 160, 0.8, 0, 0.28, 0.6); this.tone(130, 0, 0.18, 'sine', 0.35, 70); break
       case 'bed': this.tone(120, 0, 0.5, 'sine', 0.4, 560); this.tone(240, 0.03, 0.42, 'triangle', 0.12, 1000); this.tone(170, 0.1, 0.35, 'sine', 0.16, 640); break
@@ -88,6 +89,18 @@ export class Sound {
       case 'bear': for (let i = 0; i < 7; i++) this.tone(105 - i * 5, i * 0.05, 0.075, 'sawtooth', 0.17, 70); this.burst('lowpass', 700, 220, 2, 0, 0.4, 0.3); break
       case 'fan': for (let i = 0; i < 4; i++) this.burst('bandpass', 900 - i * 120, 500, 2, i * 0.055, 0.045, 0.7); break
       case 'shelf': for (let i = 0; i < 4; i++) this.burst('bandpass', 2400 - i * 300, 1100, 1.4, i * 0.05, 0.05, 0.2); wood(330); break
+      case 'fridge': wood(170); for (let i = 0; i < 4; i++) this.tone(1900 + (i % 2) * 420, 0.05 + i * 0.045, 0.07, 'sine', 0.07); break
+      case 'cooker': ting(520); ting(700); this.burst('bandpass', 2600, 1400, 3, 0, 0.12, 0.25); break
+      case 'hood': ting(310); this.burst('bandpass', 900, 500, 3, 0, 0.2, 0.4); break
+      case 'toaster': this.tone(260, 0, 0.16, 'triangle', 0.25, 900); ting(1560); break
+      case 'sink': drip(420); drip(620, 0.1); this.burst('highpass', 1800, 3200, 0.7, 0, 0.2, 0.16); break
+      case 'microwave': wood(300); this.tone(1976, 0.06, 0.7, 'sine', 0.16); this.tone(3951, 0.06, 0.4, 'sine', 0.05); break
+      case 'bath': this.burst('lowpass', 500, 2600, 0.8, 0, 0.4, 0.5, 0.05); drip(260, 0.08); drip(380, 0.18); drip(540, 0.27); break
+      case 'shower': ting(740); drip(700, 0.06); drip(900, 0.13); break
+      case 'toilet': this.burst('bandpass', 1500, 260, 1.2, 0, 1.1, 0.5, 0.08); for (let i = 0; i < 4; i++) drip(230 - i * 25, 0.65 + i * 0.1); break
+      case 'basin': ting(990); drip(480, 0.05); break
+      case 'mirror': ting(1700); ting(2150); break
+      case 'washer': for (let i = 0; i < 6; i++) { this.tone(95, i * 0.09, 0.08, 'sine', 0.35, 60); this.burst('lowpass', 500, 250, 1, i * 0.09, 0.06, 0.25) } break
       case 'desk': wood(260); this.tone(520, 0.05, 0.05, 'square', 0.03); break
       default: wood(name === 'table' ? 380 : 300)
     }
@@ -105,7 +118,10 @@ export class Sound {
       this.tone(f / 2, 0.15 + i * 0.09, len, 'triangle', 0.12)
     })
   }
-  wind() { this.burst('bandpass', 260, 620, 0.9, 0, 4.4, 0.3, 1) }
+  wind(water: boolean) {
+    if (water) this.burst('highpass', 2400, 2000, 0.5, 0, 4.4, 0.16, 0.6)
+    else this.burst('bandpass', 260, 620, 0.9, 0, 4.4, 0.3, 1)
+  }
   /** It escapes: a long, wobbling raspberry. */
   land() {
     const t = this.ctx.currentTime, o = this.ctx.createOscillator(), flap = this.ctx.createOscillator()

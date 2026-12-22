@@ -11,7 +11,7 @@ const paths = {
 }
 const icon = (name: keyof typeof paths) => `<svg aria-hidden="true" viewBox="0 0 24 24">${paths[name]}</svg>`
 const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
-const GOALS = ['Stay up for 30 seconds', 'Bounce off everything', 'Score 100 points']
+const GOALS = ['Stay up for 30 seconds', 'Collect all items', 'Score 100 points']
 const LAST_WORDS = ['The floor was not an option.', 'Gravity wins this one.', 'So close to the ceiling. So close.', 'It had a good innings.', 'Bonk responsibly next time.']
 
 export interface Actions {
@@ -36,7 +36,7 @@ export class UI {
       <div class="ui" data-screen="title">
         <div class="hud">
           <div class="score"><b>0</b><span class="time">0:00</span></div>
-          <ol class="list" aria-label="Bounce off everything"></ol>
+          <ol class="list" aria-label="Items to collect"></ol>
           <div class="tools">
             <button class="round mute"></button>
             <button class="round pause" aria-label="Pause">${icon('pause')}</button>
@@ -51,7 +51,7 @@ export class UI {
               <b>${ROOMS[id].name}</b><span class="stars"></span><small></small></button>`).join('')}
           </div>
           <div class="modes" role="group" aria-label="How hard?">
-            <button data-mode="gentle">Gentle</button><button data-mode="bonkers">Bonkers</button>
+            <button data-mode="gentle">Gentle<small>Slow and easy to hit</small></button><button data-mode="bonkers">Bonkers<small>Fast, and speeding up</small></button>
           </div>
         </section>
         <section class="panel card paused" role="dialog" aria-label="Paused">

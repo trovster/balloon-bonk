@@ -57,7 +57,7 @@ export class Run {
     const t = this.time % (off + on)
     return t >= off ? 1 : Math.max(0, (t - off + 0.6) / 0.6) * 0.99
   }
-  /** Up for 30 seconds, a Grand Tour, 100 points. */
+  /** Up for 30 seconds, all items collected, 100 points. */
   get stars() {
     return [this.time >= 30, this.tours > 0, this.score >= 100]
   }

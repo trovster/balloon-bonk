@@ -4,7 +4,7 @@
 
 Bonk responsibly. The floor is NOT an option.
 
-Pick a room, tap the balloon to bonk it, and bounce it off the furniture. Bounce off everything in the room for a **Grand Tour**, which drops in another balloon. When the last balloon touches the floor, it's all over.
+Pick a room, tap the balloon to bonk it, and bounce it off the furniture. Bounce off everything in the room to collect every item, which drops in another balloon. When the last balloon touches the floor, it's all over.
 
 ## Play
 
@@ -14,10 +14,11 @@ Pick a room, tap the balloon to bonk it, and bounce it off the furniture. Bounce
 | Pause | Button | <kbd>P</kbd> or <kbd>Esc</kbd> |
 | Mute | Button | <kbd>M</kbd> |
 
-- **Gentle** is slow and forgiving. **Bonkers** has a smaller target and keeps speeding up.
-- A bonk is 1 point, or 4 if you save it just above the floor. A new piece of furniture is 5, and a Grand Tour is 25 more.
-- Each room has three stars: stay up for 30 seconds, finish a Grand Tour, and score 100 points.
-- Your hand can't reach the ceiling. Watch out for the fan and the draught from the window.
+- There are four rooms: the living room, bedroom, kitchen and bathroom.
+- **Gentle** is 15% slower and easier to hit. **Bonkers** is full speed with a smaller target, and gets 40% faster every minute.
+- A bonk is 1 point, or 4 if you save it just above the floor. A new item is 5, and collecting them all is 25 more.
+- Each room has three stars: stay up for 30 seconds, collect all items, and score 100 points.
+- Your hand can't reach the ceiling. Watch out for the fan, the draught from the window, the shower, and the cooker hood, which sucks the balloon up.
 
 It plays in landscape, and works offline once it has loaded. Add it to the Home Screen on an iPad or iPhone to play full screen.
 
@@ -32,7 +33,7 @@ npm test
 npm run build
 ```
 
-- `?room=living` or `?room=bedroom` goes straight into a room.
+- `?room=living`, `bedroom`, `kitchen` or `bathroom` goes straight into a room.
 - `?boxes` draws the collision boxes over the furniture.
 
 The rules are in `src/sim/`, with no graphics, so the tests can play them. Rooms are tables in `src/sim/Rooms.ts`. After moving anything, run the tests: one drops a balloon from every part of every room and checks it can't get stuck.
