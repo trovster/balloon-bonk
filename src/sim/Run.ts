@@ -1,9 +1,8 @@
-import { balloon, bonk, float, HEIGHT, RADIUS, REACH, STEP, touch, walls, WIDTH, type Balloon } from './Balloon'
+import { aim, balloon, bonk, float, HEIGHT, LOW, RADIUS, STEP, touch, walls, WIDTH, type Balloon } from './Balloon'
 import type { Item, Room } from './Rooms'
 
 export const COOLDOWN = 0.25
 export const MAX_BALLOONS = 3
-const LOW = 0.5
 const STILL = [0, 0] as const
 
 export type ModeId = 'gentle' | 'bonkers'
@@ -21,7 +20,7 @@ export const MODES: Record<ModeId, Mode> = {
 
 /** What just happened, for the graphics and sound to act on. */
 export type Event =
-  | { type: 'bonk'; balloon: Balloon; x: number; y: number; low: boolean }
+  | { type: 'bonk'; balloon: Balloon; dx: number; dy: number; low: boolean }
   | { type: 'miss'; x: number; y: number; high: boolean }
   | { type: 'item'; balloon: Balloon; item: Item; ticked: boolean; count: number }
   | { type: 'wall'; speed: number }
@@ -115,22 +114,24 @@ export class Run {
       .filter((n) => n.d < reach)
       .sort((p, q) => p.d - q.d)[0]?.b
     if (near && near.cool > 0) return
-    if (!near || near.y >= REACH) {
+    const push = near && aim(near, x, y, reach)
+    if (!push) {
       this.hand = COOLDOWN
       this.events.push({ type: 'miss', x, y, high: !!near })
       return
     }
     const low = near.y < LOW
-    bonk(near, x, reach)
+    const [dx, dy] = push
+    bonk(near, dx, dy)
     near.cool = COOLDOWN
     this.bonks++
-    this.score += low ? 4 : 1
-    this.events.push({ type: 'bonk', balloon: near, x, y, low })
+    this.score += low ? 4 : dy > 0 ? 1 : 0 // no points for down, or patting it up and down would beat playing
+    this.events.push({ type: 'bonk', balloon: near, dx, dy, low })
   }
 
-  /** Keyboard: bonk the lowest balloon left (-1), up (0) or right (1). */
-  key(dir: -1 | 0 | 1) {
+  /** Keyboard: bonk the lowest balloon left, right, up or down. */
+  key(dx: number, dy: number) {
     const b = [...this.balloons].sort((p, q) => p.y - q.y)[0]
-    if (b) this.tap(b.x - dir * 0.7 * this.mode.tapRadius, b.y - (dir ? 0 : 0.1))
+    if (b) this.tap(b.x - dx * 0.9 * this.mode.tapRadius, b.y - dy * 0.9 * this.mode.tapRadius)
   }
 }

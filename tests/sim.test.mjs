@@ -17,13 +17,29 @@ test('a balloon floats down no faster than its terminal speed', () => {
   assert.ok(Math.abs(b.vy + 1.4) < 0.01, `${b.vy}`)
 })
 
-test('tapping one side sends it the other way, and always up', () => {
-  for (const [tap, sign] of [[2.8, 1], [3.2, -1], [3, 0]]) {
-    const run = start()
-    put(run, 3, 1)
-    run.tap(tap, 1.3)
-    assert.equal(Math.sign(run.balloons[0].vx), sign)
-    assert.ok(run.balloons[0].vy > 0)
+test('a tap sends it away: up from on or under it, sideways from beside it, down from over it', () => {
+  for (const mode of Object.values(MODES)) {
+    const hit = (dx, dy, y = 1.5) => {
+      const run = start(empty, mode)
+      put(run, 3, y)
+      run.tap(3 + dx * mode.tapRadius, y + dy * mode.tapRadius)
+      return { vx: run.balloons[0].vx, vy: run.balloons[0].vy, score: run.score, bonks: run.bonks }
+    }
+    for (const dy of [-0.8, 0, 0.4]) assert.ok(hit(0, dy).vy > 5)
+    for (const side of [-1, 1]) {
+      const { vx, vy } = hit(side * 0.9, 0)
+      assert.equal(Math.sign(vx), -side)
+      assert.ok(Math.abs(vx) > 2 * Math.abs(vy))
+    }
+    const down = hit(0, 0.9)
+    assert.ok(down.vy < -2)
+    assert.deepEqual([down.bonks, down.score], [1, 0])
+    // up near the ceiling: sideways and down still work, up doesn't
+    assert.ok(hit(0, 0.9, 2.4).vy < -2)
+    assert.ok(hit(0.9, 0, 2.4).vx < -3 && hit(0.9, 0, 2.4).vy <= 0)
+    assert.equal(hit(0, 0, 2.4).bonks, 0)
+    // near the floor every bonk is a save
+    for (const [dx, dy] of [[0, 0.9], [0.9, 0], [0, 0]]) assert.ok(hit(dx, dy, 0.4).vy > 2)
   }
 })
 
@@ -45,11 +61,15 @@ test('out of reach, too soon or off target does nothing', () => {
 })
 
 test('arrow keys bonk the lowest balloon that way', () => {
-  for (const dir of [-1, 0, 1]) {
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) {
     const run = start()
+    run.balloons.push(B.balloon(4, 2))
     put(run, 3, 1)
-    run.key(dir)
-    assert.equal(Math.sign(run.balloons[0].vx), dir)
+    run.key(dx, dy)
+    const [{ vx, vy }, other] = run.balloons
+    assert.equal(Math.sign(Math.round(vx)), dx)
+    if (dy) assert.equal(Math.sign(vy), dy)
+    assert.equal(other.vx, 0)
   }
 })
 
@@ -60,7 +80,7 @@ test('furniture pops first, then nudges off, and a bonk resets it', () => {
   assert.ok(Math.abs(b.vy - 3) < 1e-9)
   assert.equal(drop(b), 'nudge')
   assert.ok(b.vx > 0 && b.vy < 3)
-  B.bonk(b, 3, 0.4)
+  B.bonk(b, 0, 1)
   assert.equal(drop(b), 'pop')
 })
 

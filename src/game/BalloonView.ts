@@ -192,9 +192,9 @@ export class Hands {
     }
   }
 
-  /** `lean` is which way it pushes, -1 to 1. */
-  smack(x: number, y: number, lean: number) {
-    Object.assign(this.hands[this.next++ % this.hands.length], { t: 0, x, y, tilt: -lean * 0.7 })
+  /** `dx` and `dy` are which way it pushes. */
+  smack(x: number, y: number, dx: number, dy: number) {
+    Object.assign(this.hands[this.next++ % this.hands.length], { t: 0, x, y, tilt: Math.atan2(-dx, dy) })
   }
 
   update(dt: number) {

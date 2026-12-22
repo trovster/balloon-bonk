@@ -175,10 +175,10 @@ export class Game {
       if (e.code === 'KeyM') this.mute()
       else if (e.code === 'KeyP' || e.code === 'Escape') this.state === 'paused' ? this.resume() : this.pause()
       else if (this.state === 'play') {
-        const dir = { ArrowLeft: -1, ArrowUp: 0, ArrowRight: 1 }[e.code] as -1 | 0 | 1 | undefined
-        if (dir === undefined) return
+        const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.code]
+        if (!dir) return
         e.preventDefault()
-        this.run.key(dir)
+        this.run.key(dir[0], dir[1])
       }
     })
     addEventListener('blur', () => this.pause())
@@ -292,8 +292,7 @@ export class Game {
     }
     switch (e.type) {
       case 'bonk': {
-        const lean = Math.max(-1, Math.min(1, (e.balloon.x - e.x) / this.run.mode.tapRadius))
-        this.hands.smack(e.balloon.x - lean * 0.2, e.balloon.y - 0.24 + Math.abs(lean) * 0.1, lean)
+        this.hands.smack(e.balloon.x - e.dx * 0.24, e.balloon.y - e.dy * 0.24, e.dx, e.dy)
         view?.hit(4, 0.25)
         sound?.bonk(e.low)
         say(e.low ? 'Phew! +4' : 'Bonk!', e.balloon.x, e.balloon.y - 0.1, e.low ? 'low' : 'bonk')
@@ -301,7 +300,7 @@ export class Game {
         break
       }
       case 'miss':
-        this.hands.smack(e.x, e.y, 0)
+        this.hands.smack(e.x, e.y, 0, 1)
         sound?.miss()
         if (e.high) say('Too high!', e.x, e.y, 'high')
         break

@@ -10,7 +10,7 @@ Pick a room, tap the balloon to bonk it, and bounce it off the furniture. Bounce
 
 | | Touch and mouse | Keyboard |
 | --- | --- | --- |
-| Bonk | Tap the balloon. Tap its left side and it goes right | <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> |
+| Bonk | Tap on the balloon for up, beside it for sideways, just above it for down | <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> |
 | Pause | Button | <kbd>P</kbd> or <kbd>Esc</kbd> |
 | Mute | Button | <kbd>M</kbd> |
 

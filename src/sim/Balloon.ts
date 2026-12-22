@@ -3,8 +3,11 @@ export const WIDTH = 6
 export const HEIGHT = 2.8
 export const STEP = 1 / 120
 export const RADIUS = 0.18
-export const REACH = 1.9 // a bonk only connects below this, so nobody can pin the balloon to the ceiling
+export const REACH = 1.9 // above this it can't be bonked up, so nobody can pin the balloon to the ceiling
+export const LOW = 0.5 // below this every bonk goes up, so a save is always a save
 export const BONK = 5.5
+const DOWN = 0.5 // how hard a downward bonk is next to an upward one
+const LIFT = 0.6 // how far above its middle, in tap radiuses, a tap still sends it up
 const GRAVITY = 3
 const TERMINAL = 1.4
 const BOUNCE = 0.8
@@ -35,11 +38,21 @@ export function float(b: Balloon, speed: number, push: readonly [number, number]
   b.cool = Math.max(0, b.cool - STEP)
 }
 
-/** Where the tap landed decides the direction: tap the left side and it goes right. Never downwards. */
-export function bonk(b: Balloon, tapX: number, tapRadius: number) {
-  const a = Math.max(-1, Math.min(1, (b.x - tapX) / tapRadius))
-  b.vx = 0.3 * b.vx + BONK * 0.8 * a
-  b.vy = BONK * Math.sqrt(1 - 0.7 * a * a)
+/**
+ * Which way a tap sends the balloon: away from the tap. On it or under it is up, beside it is sideways, over it is down.
+ * Null if it's too high to be sent up.
+ */
+export function aim(b: Balloon, tapX: number, tapY: number, tapRadius: number): [number, number] | null {
+  const x = (b.x - tapX) / tapRadius
+  const angle = Math.atan2(x, (b.y - tapY) / tapRadius + LIFT * (1 - 0.5 * Math.abs(x)))
+  const dx = Math.sin(angle), dy = Math.cos(angle)
+  if (b.y >= REACH) return dy > 0.7 ? null : [dx, Math.min(0, dy)]
+  return [dx, b.y < LOW ? Math.max(0.55, dy) : dy]
+}
+
+export function bonk(b: Balloon, dx: number, dy: number) {
+  b.vx = 0.3 * b.vx + BONK * 0.8 * dx
+  b.vy = BONK * dy * (dy < 0 ? DOWN : 1)
   b.touched.clear()
 }
 
