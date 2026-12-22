@@ -73,6 +73,26 @@ export function walls(b: Balloon) {
   return hit
 }
 
+/** Two balloons push apart and bounce off each other. Returns the speed of the knock, or 0. */
+export function bump(a: Balloon, b: Balloon) {
+  const x = b.x - a.x, y = b.y - a.y, d = Math.hypot(x, y)
+  if (d >= RADIUS * 2) return 0
+  const nx = d ? x / d : 1, ny = d ? y / d : 0
+  const gap = RADIUS - d / 2
+  a.x -= nx * gap
+  a.y -= ny * gap
+  b.x += nx * gap
+  b.y += ny * gap
+  const into = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny
+  if (into <= 0) return 0
+  const kick = (into * (1 + BOUNCE)) / 2 // they weigh the same, so they share it
+  a.vx -= nx * kick
+  a.vy -= ny * kick
+  b.vx += nx * kick
+  b.vy += ny * kick
+  return into
+}
+
 /**
  * Pushes the balloon out of a box and bounces it. The first touch since a bonk pops it away at `pop` or faster, like a pinball
  * bumper; later touches from above hop it towards `off`, so it can never settle on the furniture.

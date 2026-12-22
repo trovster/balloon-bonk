@@ -318,6 +318,10 @@ export class Game {
       case 'wall':
         sound?.wall(e.speed)
         break
+      case 'bump':
+        for (const b of e.pair) this.balloons.find((v) => v.balloon === b)?.hit(e.speed, 0.2)
+        sound?.bump(e.speed)
+        break
       case 'tour':
         sound?.tour()
         say('All items collected! +25', WIDTH / 2, 1.75, 'tour')

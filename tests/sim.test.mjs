@@ -120,6 +120,46 @@ test('collecting every item clears the list and adds a balloon', () => {
   assert.deepEqual(run.stars, [false, true, false])
 })
 
+test('balloons bounce off each other', () => {
+  const run = start()
+  run.balloons.push(B.balloon(3.6, 1.5))
+  put(run, 3, 1.5, 3)
+  let bumps = 0
+  for (let i = 0; i < 60; i++) {
+    run.step()
+    bumps += run.events.splice(0).filter((e) => e.type === 'bump').length
+    const [a, b] = run.balloons
+    assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 2 * B.RADIUS - 1e-9)
+  }
+  assert.equal(bumps, 1)
+  assert.ok(run.balloons[1].vx > 4 * run.balloons[0].vx) // the one that was hit takes most of the speed
+  // the exact same spot must not break it
+  const [a, b] = [B.balloon(3, 1), B.balloon(3, 1)]
+  B.bump(a, b)
+  assert.ok(Math.abs(b.x - a.x - 2 * B.RADIUS) < 1e-9)
+})
+
+test('three balloons together never get stuck, overlap or end up inside the furniture', () => {
+  let seed = 1
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const inside = (b, [l, r, bottom, top]) => b.x > l && b.x < r && b.y > bottom && b.y < top
+  for (const room of Object.values(ROOMS)) for (const mode of Object.values(MODES)) for (let n = 0; n < 60; n++) {
+    const run = start(room, mode)
+    run.balloons.length = 0
+    const boxes = room.items.flatMap((i) => i.boxes)
+    while (run.balloons.length < 3) {
+      const b = B.balloon(0.2 + random() * 5.6, 0.4 + random() * 2.2, random() * 8 - 4)
+      const clear = ([l, r, bottom, top]) => Math.hypot(b.x - Math.max(l, Math.min(r, b.x)), b.y - Math.max(bottom, Math.min(top, b.y))) > B.RADIUS
+      if (boxes.every(clear) && run.balloons.every((o) => Math.hypot(o.x - b.x, o.y - b.y) > 2 * B.RADIUS)) run.balloons.push(b)
+    }
+    for (let i = 0; i < 60 / B.STEP && !run.over; i++) {
+      run.step()
+      for (const b of run.balloons) assert.ok(!boxes.some((box) => inside(b, box)), `${room.name}: inside the furniture at ${b.x.toFixed(2)}, ${b.y.toFixed(2)}`)
+    }
+    assert.ok(run.over, `${room.name}: still up after a minute at ${run.balloons.map((b) => `${b.x.toFixed(2)}, ${b.y.toFixed(2)}`)}`)
+  }
+})
+
 test('the run ends only when the last balloon lands, and low saves pay more', () => {
   const run = start()
   run.balloons.push(B.balloon(4, 2.5))

@@ -74,6 +74,15 @@ export class Sound {
     this.tone(240, 0, 0.09, 'sine', Math.min(0.22, 0.05 + speed * 0.04), 150)
   }
 
+  /** Two balloons: a rubbery squeak. */
+  bump(speed: number) {
+    if (this.ctx.currentTime - this.lastKnock < 0.06) return
+    this.lastKnock = this.ctx.currentTime
+    const vol = Math.min(0.3, 0.1 + speed * 0.05)
+    this.tone(330, 0, 0.13, 'sine', vol, 210)
+    this.tone(760, 0.01, 0.08, 'triangle', vol * 0.4, 1250)
+  }
+
   /** Every piece of furniture has its own voice. */
   item(name: string) {
     const wood = (f: number) => { this.tone(f, 0, 0.09, 'sine', 0.35, f * 0.6); this.burst('bandpass', 1300, 600, 2, 0, 0.03, 0.2) }

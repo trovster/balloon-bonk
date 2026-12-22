@@ -1,4 +1,4 @@
-import { aim, balloon, bonk, float, HEIGHT, LOW, RADIUS, STEP, touch, walls, WIDTH, type Balloon } from './Balloon'
+import { aim, balloon, bonk, bump, float, HEIGHT, LOW, RADIUS, STEP, touch, walls, WIDTH, type Balloon } from './Balloon'
 import type { Item, Room } from './Rooms'
 
 export const COOLDOWN = 0.25
@@ -24,6 +24,7 @@ export type Event =
   | { type: 'miss'; x: number; y: number; high: boolean }
   | { type: 'item'; balloon: Balloon; item: Item; ticked: boolean; count: number }
   | { type: 'wall'; speed: number }
+  | { type: 'bump'; pair: [Balloon, Balloon]; speed: number }
   | { type: 'tour'; added: boolean }
   | { type: 'land'; balloon: Balloon }
   | { type: 'over' }
@@ -83,6 +84,12 @@ export class Run {
         this.events.push({ type: 'land', balloon: b })
       }
     }
+    this.balloons.forEach((a, i) => {
+      for (const b of this.balloons.slice(i + 1)) {
+        const knock = bump(a, b)
+        if (knock > 0.4) this.events.push({ type: 'bump', pair: [a, b], speed: knock })
+      }
+    })
     if (!this.balloons.length) {
       this.over = true
       this.events.push({ type: 'over' })
@@ -101,7 +108,11 @@ export class Run {
     this.tours++
     this.score += 25
     const added = this.balloons.length < MAX_BALLOONS
-    if (added) this.balloons.push(balloon(WIDTH / 2, HEIGHT - RADIUS, b.x < WIDTH / 2 ? 0.5 : -0.5))
+    if (added) {
+      // a balloon can block two of these at most, and there are two at most, so one is always clear
+      const y = HEIGHT - RADIUS, x = [0, 0.5, -0.5, 1, -1].map((o) => WIDTH / 2 + o).find((x) => this.balloons.every((o) => Math.hypot(o.x - x, o.y - y) >= RADIUS * 2))!
+      this.balloons.push(balloon(x, y, b.x < WIDTH / 2 ? 0.5 : -0.5))
+    }
     this.events.push({ type: 'tour', added })
   }
 
