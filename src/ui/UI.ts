@@ -136,7 +136,7 @@ export class UI {
     this.q('.over h2').textContent = saved.record ? 'New best!' : 'Pffft!'
     this.q('.words').textContent = LAST_WORDS[Math.floor(Math.random() * LAST_WORDS.length)]
     this.q('.result strong').textContent = String(run.score)
-    this.q('.result span').innerHTML = `${clock(run.time)} in the air · ${run.bonks} ${run.bonks === 1 ? 'bonk' : 'bonks'}<br>Best ${saved.best}`
+    this.q('.result span').innerHTML = `${clock(run.time)} in the air<br>${run.bonks} ${run.bonks === 1 ? 'bonk' : 'bonks'}<br>Best ${saved.best}`
     this.root.querySelectorAll('.goals li').forEach((li, i) => {
       li.className = `${saved.stars[i] ? 'on' : ''} ${saved.fresh[i] ? 'fresh' : ''}`
       li.setAttribute('aria-label', `${GOALS[i]}: ${saved.stars[i] ? 'done' : 'not yet'}`)
