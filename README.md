@@ -1,3 +1,5 @@
+![Balloon Bonk! The silliest way to beat gravity.](public/assets/img/og-image.jpg)
+
 # Balloon Bonk!
 
 > **The silliest way to beat gravity.**
