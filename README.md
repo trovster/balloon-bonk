@@ -4,6 +4,10 @@
 
 > **The silliest way to beat gravity.**
 
+[![Play Balloon Bonk!](play-the-game.svg)](https://balloon-bonk.games.trovster.com)
+<br>
+[Find out more](https://games.trovster.com/balloon-bonk/)
+
 Bonk responsibly. The floor is NOT an option.
 
 Pick a room, tap the balloon to bonk it, and bounce it off the furniture. Bounce off everything in the room to collect every item, which drops in another balloon. Balloons bounce off each other too. When the last balloon touches the floor, it's all over.
