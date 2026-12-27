@@ -3,6 +3,7 @@ import {
   PlaneGeometry, PMREMGenerator, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, DoubleSide,
 } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { Haptics, type Pattern } from '../Haptics'
 import { HEIGHT, RADIUS, STEP, WIDTH } from '../sim/Balloon'
 import { ROOMS, type RoomId } from '../sim/Rooms'
 import { MODES, Run, type Event, type ModeId } from '../sim/Run'
@@ -15,6 +16,10 @@ import { loadMode, loadMuted, saveMode, saveMuted, saveRun } from './Storage'
 const FOV = 22
 const VIEW = { width: WIDTH + 0.75, height: HEIGHT + 0.62 } // the room, its walls and a little air
 const CONFETTI = [0xff2f45, 0xffc21f, 0x2f9bff, 0x14a89d, 0x7d5fe0, 0xffffff]
+/** Vibration: milliseconds on, off, on… */
+const FEEL = { bonk: [30], save: [45, 40, 45], miss: [12], tick: [35, 40, 35], tour: [60, 50, 60, 50, 160], land: [140, 60, 70] }
+/** A knock on the furniture, a wall or another balloon: longer when it's faster. */
+const knock = (speed: number) => [Math.round(10 + Math.min(1, speed / 4) * 25)]
 
 export class Game {
   run!: Run
@@ -31,6 +36,7 @@ export class Game {
   private bits: { x: number; y: number; z: number; vx: number; vy: number; spin: number; age: number }[] = []
   private ui: UI
   private sound?: Sound
+  private haptics: Haptics
   private state: 'title' | 'play' | 'paused' | 'over' = 'title'
   private room: RoomId = 'living'
   private mode: ModeId = loadMode()
@@ -87,6 +93,8 @@ export class Game {
       mute: () => this.mute(),
       mode: (mode) => { saveMode((this.mode = mode)); this.sound?.click(); this.ui.title(mode) },
     })
+    this.haptics = new Haptics(canvas.parentElement!)
+    for (const b of app.querySelectorAll<HTMLElement>('.room, .big')) this.haptics.button(b)
     this.ui.muted(this.muted)
     this.ui.title(this.mode)
     this.listen()
@@ -157,7 +165,8 @@ export class Game {
   }
 
   private listen() {
-    this.canvas.addEventListener('pointerdown', (e) => {
+    // on the parent, because each finger's vibration switch covers the canvas
+    this.canvas.parentElement!.addEventListener('pointerdown', (e) => {
       if (this.state !== 'play') return
       e.preventDefault()
       const r = this.canvas.getBoundingClientRect()
@@ -217,6 +226,7 @@ export class Game {
     if (this.state !== 'play' || this.run.over) return
     this.state = 'paused'
     this.ui.screen('paused')
+    this.haptics.stop()
     this.sound?.sleep()
   }
   private resume() {
@@ -284,6 +294,7 @@ export class Game {
   private react(e: Event) {
     const playing = this.state === 'play'
     const sound = playing ? this.sound : undefined
+    const feel = (pattern: Pattern) => { if (playing) this.haptics.play(pattern) }
     const view = 'balloon' in e ? this.balloons.find((v) => v.balloon === e.balloon) : undefined
     const say = (text: string, x: number, y: number, kind = '') => {
       if (!playing) return
@@ -295,6 +306,7 @@ export class Game {
         this.hands.smack(e.balloon.x - e.dx * 0.24, e.balloon.y - e.dy * 0.24, e.dx, e.dy)
         view?.hit(4, 0.25)
         sound?.bonk(e.low)
+        feel(e.low ? FEEL.save : FEEL.bonk)
         say(e.low ? 'Phew! +4' : 'Bonk!', e.balloon.x, e.balloon.y - 0.1, e.low ? 'low' : 'bonk')
         if (playing && !this.taught) { this.taught = true; this.ui.hint(false) }
         break
@@ -302,6 +314,7 @@ export class Game {
       case 'miss':
         this.hands.smack(e.x, e.y, 0, 1)
         sound?.miss()
+        feel(FEEL.miss)
         if (e.high) say('Too high!', e.x, e.y, 'high')
         break
       case 'item': {
@@ -309,6 +322,7 @@ export class Game {
         this.rooms[this.room].hit(e.item.name, speed)
         view?.hit(speed)
         sound?.item(e.item.name)
+        feel(e.ticked ? FEEL.tick : knock(speed))
         if (!e.ticked) break
         sound?.tick(e.count)
         say('+5', e.balloon.x, e.balloon.y, 'tick')
@@ -317,13 +331,16 @@ export class Game {
       }
       case 'wall':
         sound?.wall(e.speed)
+        feel(knock(e.speed))
         break
       case 'bump':
         for (const b of e.pair) this.balloons.find((v) => v.balloon === b)?.hit(e.speed, 0.2)
         sound?.bump(e.speed)
+        feel(knock(e.speed))
         break
       case 'tour':
         sound?.tour()
+        feel(FEEL.tour)
         say('All items collected! +25', WIDTH / 2, 1.75, 'tour')
         if (e.added) say('Another balloon!', WIDTH / 2, 1.4, 'extra')
         if (playing) { this.ui.tick(this.run.ticked); this.ui.tour(); this.party() }
@@ -331,6 +348,7 @@ export class Game {
       case 'land':
         view?.land()
         sound?.land()
+        feel(FEEL.land)
         break
     }
   }

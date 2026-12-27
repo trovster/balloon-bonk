@@ -26,6 +26,8 @@ Pick a room, tap the balloon to bonk it, and bounce it off the furniture. Bounce
 - Each room has three stars: stay up for 30 seconds, collect all items, and score 100 points.
 - Your hand can't reach the ceiling. Watch out for the fan, the draught from the window, the shower, and the cooker hood, which sucks the balloon up.
 
+Phones vibrate when you bonk, and when the balloon hits something. An iPhone only does so when a finger on the screen moves, or lifts after a short press.
+
 It plays in landscape, and works offline once it has loaded. Add it to the Home Screen on an iPad or iPhone to play full screen.
 
 ## Develop
@@ -41,6 +43,8 @@ npm run build
 
 - `?room=living`, `bedroom`, `kitchen` or `bathroom` goes straight into a room.
 - `?boxes` draws the collision boxes over the furniture.
+
+`src/Haptics.ts` is shared with the other games: the patterns are `FEEL` in `src/game/Game.ts`.
 
 The rules are in `src/sim/`, with no graphics, so the tests can play them. Rooms are tables in `src/sim/Rooms.ts`. After moving anything, run the tests: one drops a balloon from every part of every room and checks it can't get stuck.
 

@@ -17,7 +17,7 @@ if ((navigator as Navigator & { standalone?: boolean }).standalone) {
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 const splash = document.getElementById('splash')
-app.innerHTML = '<canvas role="img" aria-label="A balloon floating in a room"></canvas>'
+app.innerHTML = '<div class="field"><canvas role="img" aria-label="A balloon floating in a room"></canvas></div>'
 const params = new URLSearchParams(location.search)
 try {
   const game = new Game(app.querySelector('canvas')!, app)
